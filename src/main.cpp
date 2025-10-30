@@ -44,9 +44,14 @@ int main(int argc, char *argv[])
         }
     } 
     else if(command == "cat-file"){
-        if(argc < 4 || argv[2] != "-p"){
-            std::cerr << "Usage: mygit cat-file -p <hash>\n";
-            return EXIT_FAILURE;
+        if (argc <= 3) {
+        std::cerr << "Invalid arguments, required `-p <blob-sha>`\n";
+        return EXIT_FAILURE;
+        }
+        const std::string flag = argv[2];
+        if (flag != "-p") {
+        std::cerr << "Invalid flag for cat-file, expected `-p`\n";
+        return EXIT_FAILURE;
         }
 
         const std::string hash = argv[3];
