@@ -1,3 +1,4 @@
+#include "headers/zstr.hpp"
 #include <iostream>
 #include <filesystem>
 #include <fstream>
@@ -41,7 +42,33 @@ int main(int argc, char *argv[])
             std::cerr << e.what() << '\n';
             return EXIT_FAILURE;
         }
-    } else {
+    } 
+    
+    else if(command == "cat-file"){
+        if(argc < 4 || argv[2] != "-p"){
+            std::cerr << "Usage: mygit cat-file -p <hash>\n";
+            return EXIT_FAILURE;
+        }
+
+        const std::string hash = argv[3];
+        const std::string dir_name = hash.substr(0,2);
+        const std::string blob_sha = hash.substr(2);
+
+        std::string path = ".git/objects/" + dir_name + "/" + blob_sha;
+        zstr::ifstream com(path, std::ofstream::binary);
+
+        if(!com.is_open()){
+            std::cerr << "Failed to open the object file.\n";
+            return EXIT_FAILURE;
+        }
+        std::string obj_content{std::istreambuf_iterator<char>(com), std::istreambuf_iterator<char>()};
+        com.close();
+        
+        const auto disp_content = obj_content.substr(obj_content.find('\0')+1);
+        std::cerr << disp_content << std::flush;
+    }
+    
+    else {
         std::cerr << "Unknown command " << command << '\n';
         return EXIT_FAILURE;
     }
