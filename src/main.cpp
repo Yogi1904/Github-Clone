@@ -43,7 +43,6 @@ int main(int argc, char *argv[])
             return EXIT_FAILURE;
         }
     } 
-    
     else if(command == "cat-file"){
         if(argc < 4 || argv[2] != "-p"){
             std::cerr << "Usage: mygit cat-file -p <hash>\n";
@@ -67,7 +66,6 @@ int main(int argc, char *argv[])
         const auto disp_content = obj_content.substr(obj_content.find('\0')+1);
         std::cerr << disp_content << std::flush;
     }
-    
     else {
         std::cerr << "Unknown command " << command << '\n';
         return EXIT_FAILURE;
