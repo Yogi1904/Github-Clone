@@ -68,7 +68,7 @@ int main(int argc, char *argv[])
         std::string obj_content{std::istreambuf_iterator<char>(com), std::istreambuf_iterator<char>()};
         com.close();
         
-        const auto disp_content = obj_content.substr(obj_content.find('\0')+1) + " Content Approved";
+        const auto disp_content = obj_content.substr(obj_content.find('\0')+1);
         std::cerr << disp_content << std::flush;
     }
     else {
