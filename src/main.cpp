@@ -8,10 +8,8 @@
 #include <string>
 
 // converts the hash data into an SHA1 code
-std::string sha1(const std::string &input)
-{
+std::string sha1(const std::string &input){
     unsigned char hash[SHA_DIGEST_LENGTH];
-    SHA1(reinterpret_cast<const unsigned char *>(input.c_str()), input.size(), hash);
     std::stringstream ss;
     for (int i = 0; i < SHA_DIGEST_LENGTH; i++)
     {
@@ -20,8 +18,7 @@ std::string sha1(const std::string &input)
     return ss.str();
 }
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]){
     // Flush after every std::cout / std::cerr
     std::cout << std::unitbuf;
     std::cerr << std::unitbuf;
@@ -30,9 +27,7 @@ int main(int argc, char *argv[])
     std::cerr << "Logs from your program will appear here!\n";
 
     // TODO: Uncomment the code below to pass the first stage
-
-    if (argc < 2)
-    {
+    if (argc < 2){
         std::cerr << "No command provided.\n";
         return EXIT_FAILURE;
     }
@@ -47,21 +42,17 @@ int main(int argc, char *argv[])
             std::filesystem::create_directory(".git/refs");
 
             std::ofstream headFile(".git/HEAD");
-            if (headFile.is_open())
-            {
+            if (headFile.is_open()){
                 headFile << "ref: refs/heads/main\n";
                 headFile.close();
-            }
-            else
-            {
+            } else{
                 std::cerr << "Failed to create .git/HEAD file.\n";
                 return EXIT_FAILURE;
             }
 
             std::cout << "Initialized git directory\n";
         }
-        catch (const std::filesystem::filesystem_error &e)
-        {
+        catch (const std::filesystem::filesystem_error &e){
             std::cerr << e.what() << '\n';
             return EXIT_FAILURE;
         }
@@ -116,7 +107,7 @@ int main(int argc, char *argv[])
         const std::string data = std::string(std::istreambuf_iterator<char>(hash_file), std::istreambuf_iterator<char>());
 
         // formatting the data, creating and displaying the SHA1 code;
-        const std::string formatted_data = "blob" + std::to_string(data.size()) + "\0" + data;
+        const std::string formatted_data = "blob " + std::to_string(data.size()) + "\0" + data;
         const std::string hash = sha1(formatted_data);
         std::cout << hash << std::endl;
 
