@@ -107,7 +107,7 @@ int main(int argc, char *argv[]){
         const std::string data = std::string(std::istreambuf_iterator<char>(hash_file), std::istreambuf_iterator<char>());
 
         // formatting the data, creating and displaying the SHA1 code;
-        const std::string formatted_data = "blob " + std::to_string(data.size()) + "\0" + data;
+        const std::string formatted_data = "blob " + std::to_string(data.size()) + "." + data;
         const std::string hash = sha1(formatted_data);
         std::cout << hash << std::endl;
 
