@@ -98,6 +98,7 @@ int main(int argc, char *argv[])
 
         const auto disp_content = obj_content.substr(obj_content.find('\0') + 1);
         std::cout << disp_content << std::flush;
+        // std::cout << dir_name << std::flush;
     }
     else if (command == "hash-object")
     {
@@ -144,6 +145,63 @@ int main(int argc, char *argv[])
         std::ofstream obj_file(obj_file_path, std::ios::binary);
         obj_file << compressed;
     }
+    
+    else if (command == "ls-tree"){
+        if(argc < 3){
+            std::cerr << "Invalid arguments, required [<flag>] `tree-sha`.\n";
+            return EXIT_FAILURE;
+        }
+
+        std::string hash;
+        if(argc == 4){
+            std::string flag = argv[2];
+            if (flag != "--name-only"){
+                std::cerr << "Invalid flag for ls-tree, expected `--name-only`\n";
+                return EXIT_FAILURE;
+            }
+            hash = argv[3];
+        } else hash = argv[2];
+
+        std::string hash_dir = hash.substr(0,2);
+        std::string hash_file = hash.substr(2);
+
+        std::string path = ".git/objects/" + hash_dir + "/" + hash_file;
+        zstr::ifstream data(path, std::ofstream::binary);
+
+        if(!data.is_open()){
+            std::cerr << "Failed to open this file!";
+            return EXIT_FAILURE;
+        }
+
+        std::string file_content{std::istreambuf_iterator<char>(data), std::istreambuf_iterator<char>()};
+        file_content = file_content.substr(file_content.find('\0')+1);
+
+        int pos = 0;
+        while(pos<file_content.size()){
+            int internal_pos = file_content.find(' ', pos);
+            if(internal_pos == std::string::npos) break;
+            std::string mode = file_content.substr(pos, internal_pos - pos);
+            pos = internal_pos+1;
+
+            internal_pos = file_content.find('\0', pos);
+            if(internal_pos == std::string::npos) break;
+            std::string name = file_content.substr(pos, internal_pos-pos);
+            pos = internal_pos+1;
+
+            if(pos+20 > file_content.size()) break;
+            std::string sha1_bin = file_content.substr(pos, 20);
+            pos += 20;
+
+            std::stringstream sha1_hex;
+            for(unsigned char c : sha1_bin) sha1_hex << std::hex << std::setw(2) << std::setfill('0') << int(c);
+            std::string sha1_code = sha1_hex.str();
+
+            if(argc == 4) std::cout << name << std::endl;
+            else std::cout << mode << "\t" << name << "\t" << sha1_code << std::endl;
+        }
+        // std::cout << file_content << std::endl;
+    }
+    
     else
     {
         std::cerr << "Unknown command " << command << '\n';
