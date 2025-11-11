@@ -196,14 +196,14 @@ int main(int argc, char *argv[])
             for(unsigned char c : sha1_bin) sha1_hex << std::hex << std::setw(2) << std::setfill('0') << int(c);
             std::string sha1_code = sha1_hex.str();
 
+            //using argc here since we have the functionality only for one tag
             if(argc == 4) std::cout << name << std::endl;
             else std::cout << mode << "\t" << name << "\t" << sha1_code << std::endl;
         }
         // std::cout << file_content << std::endl;
     }
     
-    else
-    {
+    else{
         std::cerr << "Unknown command " << command << '\n';
         return EXIT_FAILURE;
     }
